@@ -5,14 +5,14 @@
       {
         "type": "rbac_policy",
         "fields": {
-          "NAME": "{{policy_name}}"
+          "NAME": "FleetVehicleManagement"
         },
         "inputs": {
           "ROLES": {
             "block": {
               "type": "rbac_role",
               "fields": {
-                "ROLE": "{{ROLE1}}"
+                "ROLE": "LOGISTICSDIRECTOR"
               }
             }
           },
@@ -21,14 +21,14 @@
               "type": "rbac_rule",
               "fields": {
                 "EFFECT": "ALLOW",
-                "ACTION": "{{ACTION1}}"
+                "ACTION": "DECOMMISSION"
               },
               "inputs": {
                 "RESOURCES": {
                   "block": {
                     "type": "rbac_resource",
                     "fields": {
-                      "RES": "{{RESOURCE1}}"
+                      "RES": "HEAVYTRUCKS"
                     }
                   }
                 }

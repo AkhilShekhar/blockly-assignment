@@ -56,10 +56,10 @@ describe('Step 1 – Block Definitions', () => {
     ws.dispose();
   });
 
-  it('rbac_role ROLE dropdown includes {{ROLE1}}, {{ROLE2}}, and {{ROLE3}}', () => {
+  it('rbac_role ROLE dropdown includes LOGISTICSDIRECTOR, DISPATCHER, and DRIVER', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_role');
-    for (const value of ['{{ROLE1}}', '{{ROLE2}}', '{{ROLE3}}']) {
+    for (const value of ['LOGISTICSDIRECTOR', 'DISPATCHER', 'DRIVER']) {
       block.setFieldValue(value, 'ROLE');
       expect(
         block.getFieldValue('ROLE'),
@@ -83,10 +83,10 @@ describe('Step 1 – Block Definitions', () => {
     ws.dispose();
   });
 
-  it('rbac_resource RES dropdown includes {{RESOURCE1}}, {{RESOURCE2}}, and {{RESOURCE3}}', () => {
+  it('rbac_resource RES dropdown includes HEAVYTRUCKS, DELIVERYROUTES, and VEHICLEKEYS', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_resource');
-    for (const value of ['{{RESOURCE1}}', '{{RESOURCE2}}', '{{RESOURCE3}}']) {
+    for (const value of ['HEAVYTRUCKS', 'DELIVERYROUTES', 'VEHICLEKEYS']) {
       block.setFieldValue(value, 'RES');
       expect(
         block.getFieldValue('RES'),
@@ -118,7 +118,7 @@ describe('Step 1 – Block Definitions', () => {
     ws.dispose();
   });
 
-  it('rbac_rule EFFECT accepts ALLOW and DENY; ACTION accepts {{action1}}, {{action2}}, {{action3}}', () => {
+  it('rbac_rule EFFECT accepts ALLOW and DENY; ACTION accepts Decommission, Assign, Drive', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_rule');
     for (const value of ['ALLOW', 'DENY']) {
@@ -128,7 +128,7 @@ describe('Step 1 – Block Definitions', () => {
         `The EFFECT dropdown must include the option "${value}"`,
       ).toBe(value);
     }
-    for (const value of ['{{ACTION1}}', '{{ACTION2}}', '{{ACTION3}}']) {
+    for (const value of ['DECOMMISSION', 'ASSIGN', 'DRIVE']) {
       block.setFieldValue(value, 'ACTION');
       expect(
         block.getFieldValue('ACTION'),
@@ -170,28 +170,28 @@ describe('Step 2 – Per-Block Code Generation', () => {
   it('rbac_role generates a quoted string for the selected role', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_role');
-    block.setFieldValue('{{ROLE1}}', 'ROLE');
+    block.setFieldValue('LOGISTICSDIRECTOR', 'ROLE');
     generator.init(ws);
     const code = generator.blockToCode(block);
     generator.finish('');
     expect(
       code,
-      'generator.forBlock["rbac_role"] must return the ROLE value as a quoted string, e.g. "{{ROLE1}}"',
-    ).toMatch(new RegExp(`["']{{ROLE1}}["']`));
+      'generator.forBlock["rbac_role"] must return the ROLE value as a quoted string, e.g. "LOGISTICSDIRECTOR"',
+    ).toMatch(new RegExp(`["']LOGISTICSDIRECTOR["']`));
     ws.dispose();
   });
 
   it('rbac_resource generates a quoted string for the selected resource', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_resource');
-    block.setFieldValue('{{RESOURCE1}}', 'RES');
+    block.setFieldValue('HEAVYTRUCKS', 'RES');
     generator.init(ws);
     const code = generator.blockToCode(block);
     generator.finish('');
     expect(
       code,
-      'generator.forBlock["rbac_resource"] must return the RES value as a quoted string, e.g. "{{RESOURCE1}}"',
-    ).toMatch(new RegExp(`["']{{RESOURCE1}}["']`));
+      'generator.forBlock["rbac_resource"] must return the RES value as a quoted string, e.g. "HEAVYTRUCKS"',
+    ).toMatch(new RegExp(`["']HEAVYTRUCKS["']`));
     ws.dispose();
   });
 
@@ -199,14 +199,14 @@ describe('Step 2 – Per-Block Code Generation', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_rule');
     block.setFieldValue('ALLOW', 'EFFECT');
-    block.setFieldValue('{{ACTION1}}', 'ACTION');
+    block.setFieldValue('DECOMMISSION', 'ACTION');
     generator.init(ws);
     const code = generator.blockToCode(block) as string;
     generator.finish('');
     expect(
       code,
-      'generator.forBlock["rbac_rule"] must include the ACTION value ("{{ACTION1}}") in a conditional',
-    ).toMatch(new RegExp(`["']{{ACTION1}}["']`));
+      'generator.forBlock["rbac_rule"] must include the ACTION value ("DECOMMISSION") in a conditional',
+    ).toMatch(new RegExp(`["']DECOMMISSION["']`));
     expect(
       code,
       'generator.forBlock["rbac_rule"] must return "Allow" when EFFECT is ALLOW',
@@ -218,7 +218,7 @@ describe('Step 2 – Per-Block Code Generation', () => {
     const ws = new Blockly.Workspace();
     const block = ws.newBlock('rbac_rule');
     block.setFieldValue('DENY', 'EFFECT');
-    block.setFieldValue('{{ACTION2}}', 'ACTION');
+    block.setFieldValue('ASSIGN', 'ACTION');
     generator.init(ws);
     const code = generator.blockToCode(block) as string;
     generator.finish('');
@@ -254,37 +254,37 @@ describe('Step 2 – Per-Block Code Generation', () => {
 describe('Step 3 – Full Policy Generation', () => {
   beforeAll(() => { defineBlocks(); });
 
-  it('generates a function named {{policy_name}} from the fixture workspace', () => {
+  it('generates a function named FleetVehicleManagement from the fixture workspace', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     const code = generator.workspaceToCode(ws);
     expect(
       code,
-      'Expected the workspace to produce "function {{policy_name}}(role, action, resource)" — check your rbac_policy generator',
-    ).toMatch(new RegExp(`function\\s+{{policy_name}}\\s*\\(\\s*role\\s*,\\s*action\\s*,\\s*resource\\s*\\)`));
+      'Expected the workspace to produce "function FleetVehicleManagement(role, action, resource)" — check your rbac_policy generator',
+    ).toMatch(new RegExp(`function\\s+FleetVehicleManagement\\s*\\(\\s*role\\s*,\\s*action\\s*,\\s*resource\\s*\\)`));
     ws.dispose();
   });
 
-  it('generated code includes a role membership guard with {{ROLE1}}', () => {
+  it('generated code includes a role membership guard with LOGISTICSDIRECTOR', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     const code = generator.workspaceToCode(ws);
     expect(
       code,
-      'The allowedRoles list must contain "{{ROLE1}}" as specified by the workspace fixture',
-    ).toMatch(new RegExp(`["']{{ROLE1}}["']`));
+      'The allowedRoles list must contain "LOGISTICSDIRECTOR" as specified by the workspace fixture',
+    ).toMatch(new RegExp(`["']LOGISTICSDIRECTOR["']`));
     ws.dispose();
   });
 
-  it('generated code includes an action+resource conditional for {{ACTION1}} on {{RESOURCE1}}', () => {
+  it('generated code includes an action+resource conditional for DECOMMISSION on HEAVYTRUCKS', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     const code = generator.workspaceToCode(ws);
     expect(
       code,
-      'The generated code must check action === "{{ACTION1}}" — check your rbac_rule generator',
-    ).toMatch(new RegExp(`["']{{ACTION1}}["']`));
+      'The generated code must check action === "DECOMMISSION" — check your rbac_rule generator',
+    ).toMatch(new RegExp(`["']DECOMMISSION["']`));
     expect(
       code,
-      'The generated code must include "{{RESOURCE1}}" in the resource list — check your rbac_resource generator',
-    ).toMatch(new RegExp(`["']{{RESOURCE1}}["']`));
+      'The generated code must include "HEAVYTRUCKS" in the resource list — check your rbac_resource generator',
+    ).toMatch(new RegExp(`["']HEAVYTRUCKS["']`));
     ws.dispose();
   });
 
@@ -305,38 +305,38 @@ describe('Step 3 – Full Policy Generation', () => {
 describe('Step 4 – Policy Evaluation Correctness', () => {
   beforeAll(() => { defineBlocks(); });
 
-  it('{{policy_name}}: {{ROLE1}} {{ACTION1}} {{RESOURCE1}} → Allow', () => {
+  it('FleetVehicleManagement: LOGISTICSDIRECTOR DECOMMISSION HEAVYTRUCKS → Allow', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     expect(
-      runPolicy(ws, '{{policy_name}}', '{{ROLE1}}', '{{ACTION1}}', '{{RESOURCE1}}'),
-      '{{ROLE1}} performing {{ACTION1}} on {{RESOURCE1}} should be allowed — check that the fixture has {{ROLE1}} in ROLES with an ALLOW {{ACTION1}} rule for {{RESOURCE1}}',
+      runPolicy(ws, 'FleetVehicleManagement', 'LOGISTICSDIRECTOR', 'DECOMMISSION', 'HEAVYTRUCKS'),
+      'LOGISTICSDIRECTOR performing DECOMMISSION on HEAVYTRUCKS should be allowed — check that the fixture has LOGISTICSDIRECTOR in ROLES with an ALLOW DECOMMISSION rule for HEAVYTRUCKS',
     ).toBe('Allow');
     ws.dispose();
   });
 
-  it('{{policy_name}}: {{ROLE2}} {{ACTION1}} {{RESOURCE1}} → Deny (role not listed)', () => {
+  it('FleetVehicleManagement: DISPATCHER DECOMMISSION HEAVYTRUCKS → Deny (role not listed)', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     expect(
-      runPolicy(ws, '{{policy_name}}', '{{ROLE2}}', '{{ACTION1}}', '{{RESOURCE1}}'),
-      '{{ROLE2}} is not in the policy\'s ROLES list — the role guard must return "Deny" before checking rules',
+      runPolicy(ws, 'FleetVehicleManagement', 'DISPATCHER', 'DECOMMISSION', 'HEAVYTRUCKS'),
+      'DISPATCHER is not in the policy\'s ROLES list — the role guard must return "Deny" before checking rules',
     ).toBe('Deny');
     ws.dispose();
   });
 
-  it('{{policy_name}}: {{ROLE1}} {{ACTION2}} {{RESOURCE1}} → Deny (action not covered)', () => {
+  it('FleetVehicleManagement: LOGISTICSDIRECTOR ASSIGN HEAVYTRUCKS → Deny (action not covered)', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     expect(
-      runPolicy(ws, '{{policy_name}}', '{{ROLE1}}', '{{ACTION2}}', '{{RESOURCE1}}'),
-      '{{ACTION2}} is not covered by any rule in this policy — the function must fall through to the default Deny',
+      runPolicy(ws, 'FleetVehicleManagement', 'LOGISTICSDIRECTOR', 'ASSIGN', 'HEAVYTRUCKS'),
+      'ASSIGN is not covered by any rule in this policy — the function must fall through to the default Deny',
     ).toBe('Deny');
     ws.dispose();
   });
 
-  it('{{policy_name}}: {{ROLE1}} {{ACTION1}} {{RESOURCE2}} → Deny (resource not covered)', () => {
+  it('FleetVehicleManagement: LOGISTICSDIRECTOR DECOMMISSION DELIVERYROUTES → Deny (resource not covered)', () => {
     const ws = loadFixture('data-viewer.workspace.json');
     expect(
-      runPolicy(ws, '{{policy_name}}', '{{ROLE1}}', '{{ACTION1}}', '{{RESOURCE2}}'),
-      '{{RESOURCE2}} is not in the {{ACTION1}} rule\'s resource list — the conditional must not match and must fall through to Deny',
+      runPolicy(ws, 'FleetVehicleManagement', 'LOGISTICSDIRECTOR', 'DECOMMISSION', 'DELIVERYROUTES'),
+      'DELIVERYROUTES is not in the DECOMMISSION rule\'s resource list — the conditional must not match and must fall through to Deny',
     ).toBe('Deny');
     ws.dispose();
   });

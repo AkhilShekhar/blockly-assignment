@@ -14,7 +14,7 @@ Before you start working on the assignment make sure that you have completed the
 
 Your implementation must follow the structure and style of the tutorial! 
 
-## Application Domain: {{domain}} (RBAC)
+## Application Domain: Fleet Vehicle Management (RBAC)
 
 In modern software architecture, managing who has access to what is known as **Role-Based Access Control (RBAC)**. Cloud providers use strict declarative JSON documents to define these security policies. 
 
@@ -26,7 +26,7 @@ Our RBAC DSL allows users to visually define an **Access Policy**.
 Every Policy has a *name* and contains two lists:
 
 1. **Roles:** Which roles are governed by this policy?
-  *(Values: `{{role1}}`, `{{role2}}`, `{{role3}}`)*
+  *(Values: `LogisticsDirector`, `Dispatcher`, `Driver`)*
 2. **Rules:** What permissions are granted or denied for those roles?
 
 Each Rule contains:
@@ -34,9 +34,9 @@ Each Rule contains:
 1. **Effect:** Grant or deny access.
   *(Values: `Allow`, `Deny`)*
 2. **Action:** Operation to check.
-  *(Values: `{{action1}}`, `{{action2}}`, `{{action3}}`)*
+  *(Values: `Decommission`, `Assign`, `Drive`)*
 3. **Resources:** A list of resources this rule applies to.
-  *(Values: `{{resource1}}`, `{{resource2}}`, `{{resource3}}`)*
+  *(Values: `HeavyTrucks`, `DeliveryRoutes`, `VehicleKeys`)*
 
 Evaluation follows this behavior:
 
@@ -44,19 +44,19 @@ Evaluation follows this behavior:
 2. Rules are checked for matching action and resource.
 3. If no rule matches, the default result is `Deny`.
 
-## Example 1: The "{{policy_name}}" Policy
-**The Scenario:** `{{role1}}` principals may perform `{{action1}}` on `{{resource1}}`, but no other access is granted.
+## Example 1: The "FleetVehicleManagement" Policy
+**The Scenario:** `LogisticsDirector` principals may perform `Decommission` on `HeavyTrucks`, but no other access is granted.
 
 **The Declarative JSON Rule:**
 ```json
 {
-  "NAME": "{{policy_name}}",
-  "ROLES": ["{{role1}}"],
+  "NAME": "FleetVehicleManagement",
+  "ROLES": ["LogisticsDirector"],
   "RULES": [
     {
       "EFFECT": "Allow",
-      "ACTION": "{{action1}}",
-      "RESOURCES": ["{{resource1}}"]
+      "ACTION": "Decommission",
+      "RESOURCES": ["HeavyTrucks"]
     }
   ]
 }
@@ -64,23 +64,23 @@ Evaluation follows this behavior:
 
 
 ## Example 2: The "SecureAccess" Policy
-**The Scenario:** `{{role2}}` and `{{role3}}` principals are in scope. They may perform `{{action2}}` on `{{resource2}}`, but `{{action3}}` on `{{resource2}}` is explicitly denied.
+**The Scenario:** `Dispatcher` and `Driver` principals are in scope. They may perform `Assign` on `DeliveryRoutes`, but `Drive` on `DeliveryRoutes` is explicitly denied.
 
 **The Declarative JSON Rule:**
 ```json
 {
   "NAME": "SecureAccess",
-  "ROLES": ["{{role2}}", "{{role3}}"],
+  "ROLES": ["Dispatcher", "Driver"],
   "RULES": [
     {
       "EFFECT": "Allow",
-      "ACTION": "{{action2}}",
-      "RESOURCES": ["{{resource2}}"]
+      "ACTION": "Assign",
+      "RESOURCES": ["DeliveryRoutes"]
     },
     {
       "EFFECT": "Deny",
-      "ACTION": "{{action3}}",
-      "RESOURCES": ["{{resource2}}"]
+      "ACTION": "Drive",
+      "RESOURCES": ["DeliveryRoutes"]
     }
   ]
 }
@@ -104,16 +104,16 @@ For the blocks use the JSON array format. For the code generator, reuse the Java
 Define all four block types in `src/blocks.ts` using Blockly's declarative JSON array format.
 
 *   **The Policy Block (`rbac_policy`):** A text field `NAME` for the policy name, plus statement inputs `ROLES` and `RULES`.
-*   **The Role Block (`rbac_role`):** Previous and next connections (type `rbac_role`), and a dropdown field `ROLE` with values `{{role1}}`, `{{role2}}`, `{{role3}}`.
-*   **The Rule Block (`rbac_rule`):** Previous and next connections (type `rbac_rule`), a dropdown `EFFECT` (`Allow`/`Deny`), a dropdown `ACTION` (`{{action1}}`, `{{action2}}`, `{{action3}}`), and a statement input `RESOURCES`.
-*   **The Resource Block (`rbac_resource`):** Previous and next connections (type `rbac_resource`), and a dropdown field `RES` with values `{{resource1}}`, `{{resource2}}`, `{{resource3}}`.
+*   **The Role Block (`rbac_role`):** Previous and next connections (type `rbac_role`), and a dropdown field `ROLE` with values `LogisticsDirector`, `Dispatcher`, `Driver`.
+*   **The Rule Block (`rbac_rule`):** Previous and next connections (type `rbac_rule`), a dropdown `EFFECT` (`Allow`/`Deny`), a dropdown `ACTION` (`Decommission`, `Assign`, `Drive`), and a statement input `RESOURCES`.
+*   **The Resource Block (`rbac_resource`):** Previous and next connections (type `rbac_resource`), and a dropdown field `RES` with values `HeavyTrucks`, `DeliveryRoutes`, `VehicleKeys`.
 
 ### Task 2 – Per-Block Code Generation
 
 Implement `generator.forBlock` for each block type in `src/generator.ts`. Each handler receives a block and must return a code string:
 
-*   **`rbac_role`:** Return the `ROLE` field value as a quoted string, e.g. `"{{ROLE1}}"`.
-*   **`rbac_resource`:** Return the `RES` field value as a quoted string, e.g. `"{{RESOURCE1}}"`.
+*   **`rbac_role`:** Return the `ROLE` field value as a quoted string, e.g. `"LOGISTICSDIRECTOR"`.
+*   **`rbac_resource`:** Return the `RES` field value as a quoted string, e.g. `"HEAVYTRUCKS"`.
 *   **`rbac_rule`:** Use `statementToCode` to collect the resource strings into a list. Build a conditional of the form:
     ```js
     if (action === "ACTION" && ["RES1", "RES2", ...].includes(resource)) return "Allow";
