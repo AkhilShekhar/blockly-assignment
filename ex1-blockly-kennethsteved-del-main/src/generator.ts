@@ -41,10 +41,12 @@ generator.forBlock['rbac_rule'] = (block: Blockly.Block): string => {
 
   const resourceArray =
     resources.length > 0 ? `[${resources.join(', ')}]` : '[]';
+    const returnValue =
+    effect === 'ALLOW' ? '"Allow"' : '"Deny"';
 
   return `
 if (action === "${action}" && ${resourceArray}.includes(resource)) {
-  return "${effect}";
+  return ${returnValue};
 }
 `;
 };

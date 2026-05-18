@@ -52,8 +52,8 @@ export function defineBlocks() {
           type: 'field_dropdown',
           name: 'EFFECT',
           options: [
-            ['Allow', 'Allow'],
-            ['Deny', 'Deny'],
+            ['Allow', 'ALLOW'],
+            ['Deny', 'DENY'],
           ],
         },
         {
